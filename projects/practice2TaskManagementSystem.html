@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Task Management System</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f4f6f8;
+    }
+
+    .container {
+        width: 400px;
+        margin: 40px auto;
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+    }
+
+    h1 {
+        text-align: center;
+    }
+
+    .task-form,
+    .filters {
+        display: flex;
+        gap: 5px;
+        margin-bottom: 10px;
+    }
+
+    input, select, button {
+        padding: 8px;
+    }
+
+    button {
+        background: #007bff;
+        color: white;
+        border: none;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background: #0056b3;
+    }
+
+    ul {
+        list-style: none;
+        padding: 0;
+    }
+
+    li {
+        padding: 10px;
+        margin-bottom: 8px;
+        background: #eee;
+        border-radius: 5px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .completed {
+        text-decoration: line-through;
+        background: #c8e6c9;
+    }
+
+    .task-info {
+        font-size: 14px;
+    }
+
+    .actions button {
+        margin-left: 5px;
+        background: #28a745;
+    }
+
+    .actions .delete {
+        background: #dc3545;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Task Management System</h1>
+
+    <div class="task-form">
+        <input type="text" id="taskInput" placeholder="Enter task">
+        
+        <select id="priorityInput">
+            <option value="Low">Low</option>
+            <option value="Medium">Medium</option>
+            <option value="High">High</option>
+        </select>
+
+        <input type="date" id="dateInput">
+        <button onclick="addTask()">Add</button>
+    </div>
+
+    <div class="filters">
+        <select id="statusFilter" onchange="displayTasks()">
+            <option value="All">All</option>
+            <option value="Pending">Pending</option>
+            <option value="Completed">Completed</option>
+        </select>
+
+        <select id="priorityFilter" onchange="displayTasks()">
+            <option value="All">All Priorities</option>
+            <option value="Low">Low</option>
+            <option value="Medium">Medium</option>
+            <option value="High">High</option>
+        </select>
+    </div>
+
+    <ul id="taskList"></ul>
+</div>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+function addTask() {
+    const text = document.getElementById("taskInput").value;
+    const priority = document.getElementById("priorityInput").value;
+    const date = document.getElementById("dateInput").value;
+
+    if (text === "") {
+        alert("Please enter a task");
+        return;
+    }
+
+    tasks.push({
+        id: Date.now(),
+        text: text,
+        priority: priority,
+        date: date,
+        status: "Pending"
+    });
+
+    saveTasks();
+    displayTasks();
+    document.getElementById("taskInput").value = "";
+}
+
+function displayTasks() {
+    const list = document.getElementById("taskList");
+    list.innerHTML = "";
+
+    const statusFilter = document.getElementById("statusFilter").value;
+    const priorityFilter = document.getElementById("priorityFilter").value;
+
+    tasks.filter(task => {
+        return (statusFilter === "All" || task.status === statusFilter) &&
+               (priorityFilter === "All" || task.priority === priorityFilter);
+    }).forEach(task => {
+
+        const li = document.createElement("li");
+        if (task.status === "Completed") li.classList.add("completed");
+
+        li.innerHTML = `
+            <div class="task-info">
+                <strong>${task.text}</strong><br>
+                Priority: ${task.priority}<br>
+                Due: ${task.date || "N/A"}
+            </div>
+            <div class="actions">
+                <button onclick="toggleStatus(${task.id})">✓</button>
+                <button class="delete" onclick="deleteTask(${task.id})">✕</button>
+            </div>
+        `;
+
+        list.appendChild(li);
+    });
+}
+
+function toggleStatus(id) {
+    tasks = tasks.map(task =>
+        task.id === id
+        ? { ...task, status: task.status === "Pending" ? "Completed" : "Pending" }
+        : task
+    );
+    saveTasks();
+    displayTasks();
+}
+
+function deleteTask(id) {
+    tasks = tasks.filter(task => task.id !== id);
+    saveTasks();
+    displayTasks();
+}
+
+function saveTasks() {
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+displayTasks();
+</script>
+
+</body>
+</html>

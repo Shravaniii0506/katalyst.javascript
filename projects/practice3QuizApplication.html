@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Quiz Application</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f2f2f2;
+    }
+
+    .container {
+        width: 450px;
+        margin: 40px auto;
+        background: #fff;
+        padding: 20px;
+        border-radius: 8px;
+    }
+
+    h1 {
+        text-align: center;
+    }
+
+    .question {
+        font-size: 18px;
+        margin-bottom: 15px;
+    }
+
+    .options label {
+        display: block;
+        margin-bottom: 8px;
+        cursor: pointer;
+    }
+
+    button {
+        padding: 8px 15px;
+        margin-top: 15px;
+        background: #007bff;
+        color: white;
+        border: none;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background: #0056b3;
+    }
+
+    .timer {
+        float: right;
+        font-weight: bold;
+        color: red;
+    }
+
+    .result {
+        font-size: 18px;
+        text-align: center;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Quiz Application <span class="timer" id="timer">30</span></h1>
+
+    <div id="quizBox">
+        <div class="question" id="question"></div>
+        <div class="options" id="options"></div>
+        <button onclick="nextQuestion()">Next</button>
+    </div>
+
+    <div class="result" id="result" style="display:none;"></div>
+</div>
+
+<script>
+const quizData = [
+    {
+        question: "What does HTML stand for?",
+        options: ["Hyper Text Markup Language", "High Text Machine Language", "Hyperlinks Text Mark Language", "None"],
+        answer: 0
+    },
+    {
+        question: "Which language is used for styling web pages?",
+        options: ["HTML", "JQuery", "CSS", "XML"],
+        answer: 2
+    },
+    {
+        question: "Which is not a JavaScript framework?",
+        options: ["Python", "React", "Angular", "Vue"],
+        answer: 0
+    },
+    {
+        question: "Which tag is used for JavaScript?",
+        options: ["<js>", "<script>", "<javascript>", "<code>"],
+        answer: 1
+    }
+];
+
+let currentQuestion = 0;
+let score = 0;
+let time = 30;
+let timerInterval;
+
+function loadQuestion() {
+    const q = quizData[currentQuestion];
+    document.getElementById("question").innerText = q.question;
+
+    const optionsDiv = document.getElementById("options");
+    optionsDiv.innerHTML = "";
+
+    q.options.forEach((option, index) => {
+        optionsDiv.innerHTML += `
+            <label>
+                <input type="radio" name="option" value="${index}">
+                ${option}
+            </label>
+        `;
+    });
+}
+
+function nextQuestion() {
+    const selected = document.querySelector('input[name="option"]:checked');
+
+    if (selected) {
+        if (parseInt(selected.value) === quizData[currentQuestion].answer) {
+            score++;
+        }
+    }
+
+    currentQuestion++;
+
+    if (currentQuestion < quizData.length) {
+        loadQuestion();
+    } else {
+        endQuiz();
+    }
+}
+
+function startTimer() {
+    timerInterval = setInterval(() => {
+        time--;
+        document.getElementById("timer").innerText = time;
+
+        if (time === 0) {
+            endQuiz();
+        }
+    }, 1000);
+}
+
+function endQuiz() {
+    clearInterval(timerInterval);
+    document.getElementById("quizBox").style.display = "none";
+    document.getElementById("result").style.display = "block";
+
+    const highScore = localStorage.getItem("highScore") || 0;
+    if (score > highScore) {
+        localStorage.setItem("highScore", score);
+    }
+
+    document.getElementById("result").innerHTML = `
+        Quiz Completed! <br><br>
+        Your Score: ${score} / ${quizData.length} <br>
+        High Score: ${localStorage.getItem("highScore")}
+    `;
+}
+
+loadQuestion();
+startTimer();
+</script>
+
+</body>
+</html>

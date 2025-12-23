@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            padding: 20px;
+        }
+        h2 {
+            text-align: center;
+        }
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .form-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+
+        }
+        input {
+            padding: 8px;
+            flex: 1;
+        }
+        button {
+            padding: 8px 15px;
+            border: none;
+            background: #007bff;
+            color: white;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .search {
+            margin: 15px 0;
+            width: 100%;
+            padding: 8px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+        }
+        th {
+            background: #007bff;
+            color: white;
+        }
+        .edit {
+            background: #28a742;
+        }
+        .delete {
+            background: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2> Student Management System</h2>
+        <!-- Student Form -->
+        <div class="form-group">
+            <input type="text" id="name" placeholder="Student Name">
+            <input type="text" id="roll" placeholder="Roll Number">
+            <input type="text" id="course" placeholder="Course">
+            <input type="number" id="marks" placeholder="Marks">
+        </div>
+        <button onclick="addStudent()">Add Student</button>
+         <!-- Search -->
+        <input class="search" type="text" id="search" placeholder="Search by Name or Roll" onkeyup="searchStudent()">
+          <!-- Studenr Table -->
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Roll</th>
+                    <th>Course</th>
+                    <th>Marks</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="StudentTable"></tbody>
+           </table>
+    </div>
+    <script>
+        let students = JSON.parse(localStorage.getItem("students")) || [];
+        let editIndex = null;
+
+        function addStudent() {
+            const name = document.getElementById("name").value.trim();
+            const roll = document.getElementById("roll").value.trim();
+            const course = document.getElementById("course").value.trim();
+            const marks = document.getElementById("marks").value.trim();
+
+            if (!name || !roll || !course || !marks) {
+                alert("Please fill all fields");
+                return;
+            }
+            if (editIndex === null) {
+                students.push({ name, roll, course, marks});
+            } else {
+                students[editIndex] = { name, roll, course, marks};
+                editIndex = null;
+            }
+            saveData();
+            clearForm();
+            displayStudents(students);
+        }
+        function displayStudents(data) {
+            const table = document.getElementById("StudentTable");
+            table.innerHTML = "";
+
+            data.forEach((student, index) => {
+                table.innerHTML += `
+                <tr>
+                    <td>${student.name}</td>
+                    <td>${student.roll}</td>
+                    <td>${student.course}</td>
+                    <td>${student.marks}</td>
+                    <td>
+                        <button class="edit" onclick="editStudent(${index})">Edit</button>
+                        <button class="delete" onclick="deleteStudent(${index})">Delete</button>
+                    </td>
+                </tr>
+            `;
+            });
+        }
+        function editStudent(index) {
+            const s = students[index];
+            document.getElementById("name").value = s.name;
+            document.getElementById("roll").value = s.roll;
+            document.getElementById("course").value = s.course;
+            document.getElementById("marks").value = s.marks;
+            editIndex = index;
+        }
+        function deleteStudent(index) {
+            if (confirm("Are you sure?")) {
+                students.splice(index, 1);
+                saveData();
+                displayStudents(students);
+            }
+        }
+        function searchStudent() {
+            const value = document.getElementById("search").value.toLowerCase();
+            const filtered = students.filter(s =>
+                s.name.toLowerCase().includes(value) || 
+                s.roll.toLowerCase().includes(value)
+            );
+            displayStudents(filtered);
+        }
+        function saveData() {
+            localStorage.setItem("students", JSON.stringify(students));
+        }
+        function saveData() {
+            localStorage.setItem("students", JSON.stringify(students));
+        }
+        function clearForm() {
+            document.getElementById("name").value = "";
+            document.getElementById("roll").value = "";
+            document.getElementById("course").value = "";
+            document.getElementById("marks").value = "";
+        }
+        displayStudents(students);
+    </script>
+</body>
+</html>
